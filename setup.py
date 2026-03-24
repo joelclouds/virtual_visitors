@@ -79,10 +79,10 @@ config = {
     "scheduler_lifetime_secs": DAY,
 
     "//": "headless_en: If true browser GUI is disabled",
-    "headless_en": true,
+    "headless_en": True,
 
     "//": "proxy_en: If true IP rotation is enabled",
-    "proxy_en": true
+    "proxy_en": True
 }
 
 with open(CONFIG_FILE_PATH, "w") as config_fptr:
