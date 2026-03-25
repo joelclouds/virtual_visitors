@@ -74,11 +74,11 @@ try:
     assert ram_budget_fraction <= 1.0
 
     assert type(scheduler_interval_secs) == int
-#    assert scheduler_interval_secs >= 1 * MINUTE
+    assert scheduler_interval_secs >= 1 * MINUTE
     assert scheduler_interval_secs <= 120 * MINUTE
 
     assert type(scheduler_lifetime_secs) == int
-#    assert scheduler_lifetime_secs >= 10 * MINUTE
+    assert scheduler_lifetime_secs >= 10 * MINUTE
     assert scheduler_lifetime_secs <= DAY
 
     assert type(headless_en) == bool

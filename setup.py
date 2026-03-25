@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from src.conn_utils import is_online
 import os
 import logging, sys
@@ -45,11 +44,11 @@ logging.info(f"Detected OS: {OS}")
 if OS == "Linux":
     PYTHON=f"{VENV}/bin/python"
 elif OS == "Windows":
-    logging.critical(f"Sorry, this version of the tool does not yet support {OS} OS. Contact joelclouds@gmail.com")
-    sys.exit(1)
+    logging.critical(f"Warning, this version of the tool does not yet fully support {OS} OS. Contact joelclouds@gmail.com")
+    PYTHON=f"{VENV}\Scripts\python"
 else:
     logging.critical(f"Sorry, this version of the tool does not yet support {OS} OS. Contact joelclouds@gmail.com")
-    sys.exit(1)
+    exit(1)
 
 if not os.path.isdir(VENV):
     logging.info(f"Creating virtual environment \"{VENV}\"")
@@ -79,10 +78,10 @@ config = {
     "scheduler_lifetime_secs": DAY,
 
     "//": "headless_en: If true browser GUI is disabled",
-    "headless_en": true,
+    "headless_en": True,
 
     "//": "proxy_en: If true IP rotation is enabled",
-    "proxy_en": true
+    "proxy_en": True
 }
 
 with open(CONFIG_FILE_PATH, "w") as config_fptr:
