@@ -21,6 +21,7 @@ All traffic is generated locally. Proxy support is provided for testing geo-rout
 - RAM-aware scheduling with automatic safety limits
 - Headless browser simulation (Selenium/Playwright backend)
 - Optional proxy rotation for infrastructure testing
+- A Quick test mode.
 - Two operational modes:
   - **BURST**: Schedule N visits spread over a defined time window
   - **STREAM**: Maintain up to N concurrent simulated visitors
@@ -41,7 +42,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # Generate default configuration
-python setup.py
+python3 setup.py
 ```
 
 ## Configuration
@@ -80,6 +81,9 @@ chmod 600 config/.secrets.json
 ## Usage
 
 ```bash
+# QUICK TEST mode:
+./schedule -t # follow the prompts
+
 # BURST mode: Schedule 10 simulated visits over 24 hours
 ./schedule 10 https://staging.yoursite.com
 

@@ -4,12 +4,10 @@
     "max_active_visitors": 2,
     "ram_//": "ram_budget_fraction: The tool will NEVER exceed {TOTAL_PC_RAM * ram_budget_fraction} GB. Regardless of how much RAM may be available",
     "ram_budget_fraction": 0.3,
-    "//": "DON'T CHANGE THESE VALUES WITHOUT CONSIDERATION",
-    "sch_i_//": "scheduler_interval_secs: The time between each scheduling window",
+    "//": "proxy_en: If true IP rotation is enabled",
     "scheduler_interval_secs": 600,
-    "sch_l_//": "scheduler_lifetime_secs: The time after which the scheduler will terminate itself",
-    "scheduler_lifetime_secs": 84600,
-    "peak_ram_usage_bytes": 47411200,
+    "scheduler_lifetime_secs": 86400,
     "headless_en": true,
-    "proxy_en": true
+    "proxy_en": true,
+    "peak_ram_usage_bytes": 51843072
 }

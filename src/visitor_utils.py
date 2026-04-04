@@ -15,7 +15,7 @@ try:
     from selenium.webdriver.support.wait import WebDriverWait
     from selenium.webdriver import ActionChains
 except ModuleNotFoundError:
-    logging.critical("Clearly, the venv has been tampered with. Delete the venv & rerun \"./setup.py\"")
+    logging.critical("Clearly, the venv has been tampered with. Delete the venv & rerun \"python3 setup.py\"")
     sys.exit(1)
 
 class Visitor(object):

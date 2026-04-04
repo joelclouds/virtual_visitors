@@ -15,7 +15,7 @@ for DIR in [LOG_DIR, CONFIG_DIR]:
         os.mkdir(DIR)
 
 if not os.path.isfile(CONFIG_FILE_PATH):
-    logging.critical("Rerun \"./setup.py\" to recreate the corrupted configuration file @ \"{CONFIG_FILE_PATH}\"")
+    logging.critical("Rerun \"python3 setup.py\" to recreate the corrupted configuration file @ \"{CONFIG_FILE_PATH}\"")
     sys.exit(1)
 
 # Logging setup
@@ -41,7 +41,7 @@ try:
     from selenium.webdriver.chrome.options import Options as Chrome_Options
     from selenium.webdriver.edge.options import Options as Edge_Options
 except ModuleNotFoundError:
-    logging.critical("Clearly, the venv has been tampered with. Delete the venv & rerun \"./setup.py\"")
+    logging.critical("Clearly, the venv has been tampered with. Delete the venv & rerun \"python3 setup.py\"")
     sys.exit(1)
 
 ram_usage_samples_bytes = []
@@ -84,5 +84,5 @@ try:
     with open(CONFIG_FILE_PATH, "w") as config_fptr:
         json.dump(config, config_fptr, sort_keys=False, indent=4)
 except Exception as e:
-    logging.critical(f"Rerun \"./setup.py\" to recreate the corrupted \"config.json\"\n{e}", exc_info=1)
+    logging.critical(f"Rerun \"python3 setup.py\" to recreate the corrupted \"config.json\"\n{e}", exc_info=1)
     sys.exit(1)

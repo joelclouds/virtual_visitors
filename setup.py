@@ -93,7 +93,9 @@ logging.info(f"(Re)creating default (unfilled) secrets file @ \"{SECRETS_FILE_PA
 
 secrets = {
     "//": "Please login to your account @ https://dashboard.webshare.io/userapi/keys and get your API key from there",
-    "webshare_proxy_api_key": "PLACEHOLDER_API_KEY"
+    "webshare_proxy_api_key": "PLACEHOLDER_API_KEY",
+    "//": "Please login to your account @ https://geonix.com/personal/api/ and get your API key from there",
+    "geonix_proxy_api_key": "PLACEHOLDER_API_KEY"
 }
 
 with open(SECRETS_FILE_PATH, "w") as secrets_fptr:

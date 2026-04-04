@@ -37,7 +37,9 @@ class Proxy:
         self.is_valid = False
 
     def __repr__(self):
-        return f"http://{self.username}:{self.password}@{self.proxy_address}:{self.port}"
+        auth = f"{self.username}:{self.password}@" if self.needs_auth() else ""
+
+        return f"http://{auth}{self.proxy_address}:{self.port}"
 
     def info(self):
         """
@@ -59,13 +61,13 @@ class Proxy:
         """
         try:
             # Set up proxy with authentication
-            proxy = urllib.request.ProxyHandler({'https': self.__repr__()})
+            proxy = urllib.request.ProxyHandler({'http': self.__repr__(), 'https': self.__repr__()})
             auth = urllib.request.HTTPBasicAuthHandler()
             opener = urllib.request.build_opener(proxy, auth, urllib.request.HTTPHandler)
             urllib.request.install_opener(opener)
 
             # Make a request through the proxy
-            with urllib.request.urlopen('https://google.com', timeout=2) as conn:
+            with urllib.request.urlopen('https://google.com', timeout=15) as conn:
                 assert conn.status == 200
             self.is_valid = True
         except:
@@ -148,18 +150,18 @@ chrome.webRequest.onAuthRequired.addListener(
 
 class Proxy_manager():
     proxies = []
+    supported_providers = ['webshare', 'geonix']
 
     def __init__(self):
         try:
             self.read_from_disk()
-            assert len(Proxy_manager.proxies) > 0
+            assert len(type(self).proxies) > 0
         except:
             self.fetch()
-            self.write_to_disk()
 
     def fetch(self):
         """
-        Fetches proxies from xtrnal APIs; API's supported: Webshare's API
+        Fetches proxies from xtrnal APIs; API's supported: Webshare's API, Geonix (Unofficial API),
         """
         with open(SECRETS_FILE_PATH, "r") as secrets_fptr:
             secrets = json.load(secrets_fptr)
@@ -221,22 +223,51 @@ class Proxy_manager():
                                             webshare_proxy_list
                                         )
                                     )
-        # rm invalid proxies
-        webshare_proxy_objects =    list(
-                                        filter(
-                                            lambda x: x.valid(),
-                                            webshare_proxy_objects
-                                        )
-                                    )
 
-        Proxy_manager.proxies.extend(webshare_proxy_objects)
+        webshare_proxy_objects = self.validate_bulk(webshare_proxy_objects)
+
+        type(self).proxies.extend(webshare_proxy_objects)
+        self.write_to_disk()
+
+    def validate_bulk(self, proxy_objects:list):
+        """
+        Given a list of Proxy objects, validate them with log updates;
+        Return the valid Proxy Objects.
+        """
+        info = {
+            'count': 0,
+            'valid_proxy_count': 0,
+            'proxies': proxy_objects,
+            'valid_proxies': [],
+            'counter_lock': Lock()
+        }
+
+        def validate_worker(proxy, args:dict):
+            if proxy.valid():
+                with args['counter_lock']:
+                    args['valid_proxy_count'] += 1
+
+                args['valid_proxies'].append(proxy)
+
+            with args['counter_lock']:
+                args['count'] += 1
+
+            sys.stdout.write(f"\rValidated {args['count']}/{len(args['proxies'])} '{proxy.provider}' proxies; {args['valid_proxy_count']} valid.")
+
+        threads = [Thread(target=validate_worker, args=(proxy, info), daemon=True) for proxy in proxy_objects]
+
+        [thread.start() for thread in threads]
+        [thread.join() for thread in threads]
+        sys.stdout.write("\r")
+
+        return info['valid_proxies']
 
     def write_to_disk(self):
         with open(PROXY_FILE_PATH, "w") as proxies_fptr:
             proxies_info_list = list(
                                     map(
                                         lambda x: x.info(),
-                                        Proxy_manager.proxies
+                                        type(self).proxies
                                     )
                                 )
             json.dump({"proxies" : proxies_info_list}, proxies_fptr, sort_keys=False, indent=4)
@@ -248,7 +279,7 @@ class Proxy_manager():
         if not len(proxies_info_list) > 0:
             logging.warning(f"No \"proxies\" were retrieved from disk, check that the \"{PROXY_FILE_PATH}\" has a key called \"proxies\"")
 
-        Proxy_manager.proxies = list(
+        type(self).proxies = list(
                                     map(
                                         lambda proxy_info:
                                         Proxy(
@@ -264,7 +295,7 @@ class Proxy_manager():
 
     def next(self):
         self.read_from_disk()
-        Proxy_manager.proxies = [*Proxy_manager.proxies[1:], Proxy_manager.proxies[0]]
+        type(self).proxies = [*type(self).proxies[1:], type(self).proxies[0]]
         self.write_to_disk()
 
-        return Proxy_manager.proxies[-1]
+        return type(self).proxies[-1]

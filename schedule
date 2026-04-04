@@ -1,4 +1,5 @@
 #!./venv/bin/python3
+import re, readline
 import sys
 import time
 from src.conn_utils import is_online, Proxy_manager
@@ -14,6 +15,45 @@ if not is_online():
     sys.exit(1)
 
 setup_logging()
+
+# define a quick 'test' mode
+
+if any([re.search(arg, "".join(sys.argv[1:])) for arg in ['-t', '--test']]):
+    logging.info("Setup a quick, test...")
+    headless_choice = input("headless_en?(y/N)...")
+    proxy_choice = input("proxy_en?(y/N)...")
+    duration_str = ""
+
+    while not duration_str.isdigit():
+        duration_str = input("Visit Duration(secs): ")
+    visit_duration = int(duration_str)
+
+    # Pre-fill the input line with 'https://python.org'
+    def prefill_input():
+        readline.insert_text('https://python.org')
+        readline.redisplay()
+    readline.set_startup_hook(prefill_input)
+
+    target_choice = ""
+
+    while "https://" not in target_choice:
+        target_choice = input("\rtarget URL: ")
+    readline.set_startup_hook() # Clean up
+
+    term_end = time.time() + visit_duration + 2
+
+    Visitor(
+        webpage_url         = target_choice,
+        visit_delay_secs    = 0,
+        visit_duration_secs = visit_duration,
+        headless_en         = headless_choice == 'y',
+        proxy_en            = proxy_choice == 'y',
+        proxy_ext_file_path = Proxy_manager().next().generate_extension()
+    )
+
+    while (time.time() < term_end): pass
+    exit(0)
+
 
 mode = "STREAM" if "-s" in sys.argv else "BURST"
 num_visits = None
@@ -55,7 +95,7 @@ try:
 
     # Config Validation
     assert type(max_active_visitors) == int
-    assert max_active_visitors >= 0
+    assert max_active_visitors >= 1
     assert max_active_visitors <= 99
 
     assert type(max_visit_duration_secs) == int
@@ -86,7 +126,7 @@ try:
 
     max_ram_budget_bytes = ram_budget_fraction * total_sys_ram_bytes
 except:
-    logging.critical(f"Rerun \"./setup.py\" to replace the invalid \"config.json\"", exc_info=1)
+    logging.critical(f"Rerun \"python3 setup.py\" to replace the invalid \"config.json\"", exc_info=1)
     sys.exit(1)
 
 
