@@ -13,7 +13,7 @@ def extract_meminfo_kb():
 
     try:
         with open(MEM_INFO_PATH, "r") as mem_info:
-            entries = re.findall("(\d+)", mem_info.read())
+            entries = re.findall(r"(\d+)", mem_info.read())
     except:
         logging.error(f"Could not access \"{MEM_INFO_PATH}\"", exc_info=1)
     finally:
